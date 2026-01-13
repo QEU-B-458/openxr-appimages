@@ -1,0 +1,95 @@
+name: Arch Linux Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    container:
+      image: archlinux:latest
+
+    steps:
+      - name: Initialize Arch
+        run: |
+          pacman -Sy --noconfirm archlinux-keyring
+          pacman -Syu --noconfirm
+
+      - name: Install dependencies
+        run: |
+          pacman -S --noconfirm \
+            base-devel \
+            git \
+            cmake \
+            ninja \
+            pkgconf \
+            boost \
+            cli11 \
+            eigen \
+            extra-cmake-modules \
+            glib2-devel \
+            kcoreaddons \
+            libdrm \
+            libxrandr \
+            nlohmann-json \
+            qt6-tools \
+            vulkan-headers \
+            avahi \
+            cairo \
+            ffmpeg \
+            glib2 \
+            hicolor-icon-theme \
+            ki18n \
+            kiconthemes \
+            kirigami \
+            libarchive \
+            libbsd \
+            libnotify \
+            libpipewire \
+            libpng \
+            librsvg \
+            libx11 \
+            libxcb \
+            openssl \
+            polkit \
+            qcoro \
+            qqc2-desktop-style \
+            qt6-base \
+            qt6-declarative \
+            systemd-libs \
+            vulkan-icd-loader \
+            x264 \
+            mesa \
+            libva
+
+      - name: Clone WiVRn
+        run: |
+          git clone https://github.com/WiVRn/WiVRn.git
+          cd WiVRn
+          git checkout main  # or any specific branch/tag you want
+
+      - name: Configure
+        run: |
+          cd WiVRn
+          cmake -B build . \
+            -DWIVRN_BUILD_CLIENT=OFF \
+            -DWIVRN_BUILD_SERVER=ON \
+            -DWIVRN_BUILD_WIVRNCTL=ON \
+            -DWIVRN_BUILD_DASHBOARD=ON \
+            -DWIVRN_OPENXR_MANIFEST_TYPE=relative \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DWIVRN_USE_VAAPI=ON \
+            -DWIVRN_USE_X264=ON \
+            -DWIVRN_USE_NVENC=ON \
+            -DWIVRN_USE_VULKAN_ENCODE=ON \
+            -DOVR_COMPAT_SEARCH_PATH=/opt/xrizer:/opt/opencomposite \
+            -DWIVRN_FEATURE_STEAMVR_LIGHTHOUSE=ON \
+            -Wno-dev
+
+      - name: Build
+        run: |
+          cd WiVRn
+          cmake --build build
