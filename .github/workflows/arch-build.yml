@@ -68,7 +68,6 @@ jobs:
         run: |
           git clone https://github.com/WiVRn/WiVRn.git
           cd WiVRn
-          git checkout main  # or any specific branch/tag you want
 
       - name: Configure
         run: |
